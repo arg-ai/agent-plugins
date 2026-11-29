@@ -1,6 +1,6 @@
 ---
 name: arg-code
-version: "1.6.0"
+version: "1.7.0"
 description: Drive Arg Code from inside it with the `arg code` CLI - add a repository already on this machine, create worktrees (with an agent and a first message, in a terminal or an Arg chat, or a plain shell), choose the model an agent runs on, rename them, file them into Projects, delete them when the user allows it, start an agent in an existing worktree, and read back repositories, worktrees, Projects and pull request state. Load when working in an Arg Code terminal pane, when the user asks for a new worktree, or when a task splits into separate threads of work that should each become their own pull request. Covers this machine's local worktrees only.
 ---
 
@@ -89,7 +89,7 @@ arg code worktree create --repo-name arg --name spike-upload-retry --json
 - `--name` is the worktree's title in the sidebar, and its branch is `arg/` plus that name slugged and given a short random suffix. Without `--name`, an agent's worktree is named from the first line of its prompt.
 - **Rename a worktree whose title came from a long prompt.** If your own worktree's `title` is the first line of your brief, give it a short name with `arg code worktree rename --name "<title>"`; an orchestrator should do the same for worktrees it created without `--name`. Renaming changes only the sidebar title, never the branch.
 
-- `--agent` is one of `claude`, `codex`, `cursor`, `opencode`, `grok`, `hermes`. `grok` and `hermes` cannot take a first message on their command line, so when you hand over a prompt use one of the others.
+- `--agent` is one of `claude`, `codex`, `cursor`, `opencode`, `grok`, `hermes`, `antigravity` (Google's Antigravity CLI, `agy`). `grok` and `hermes` cannot take a first message on their command line, so when you hand over a prompt use one of the others.
 - `--prompt <text>` or `--prompt-file <path>` (`-` reads standard input) gives the first message. Put everything the agent needs in it: the goal, constraints, and what "done" means.
 - `--model <model>` runs the agent on a model of your choosing; without it the agent runs on its own default. See [Choosing a model](#choosing-a-model).
 - `--start-ref <ref>` branches from that ref instead of the repository's base branch.
@@ -125,7 +125,7 @@ arg code worktree delete <worktree-id> --json
 arg code agent start --agent codex --prompt-file brief.md --json
 ```
 
-The agent runs interactively, exactly as if a person had launched it, and opens as a tab in that worktree behind whatever the user is looking at - it never takes their focus. The output gives its `sessionId`. With `--open-in chat` (`claude` or `codex` only) it opens as an Arg chat tab that sends the prompt as its first message instead; there is no `sessionId`, and with no Arg window open, or Code turned off in Arg's settings, the answer is `unavailable`. `--agent` is one of `claude`, `codex`, `cursor` or `opencode`: `grok` and `hermes` cannot take a first message on their command line, so the command refuses them before sending anything. The worktree must be `active` and the agent installed on this machine; otherwise the answer is `failed`.
+The agent runs interactively, exactly as if a person had launched it, and opens as a tab in that worktree behind whatever the user is looking at - it never takes their focus. The output gives its `sessionId`. With `--open-in chat` (`claude` or `codex` only) it opens as an Arg chat tab that sends the prompt as its first message instead; there is no `sessionId`, and with no Arg window open, or Code turned off in Arg's settings, the answer is `unavailable`. `--agent` is one of `claude`, `codex`, `cursor`, `opencode` or `antigravity`: `grok` and `hermes` cannot take a first message on their command line, so the command refuses them before sending anything. The worktree must be `active` and the agent installed on this machine; otherwise the answer is `failed`.
 
 ### Choosing a model
 
@@ -139,7 +139,7 @@ arg code agent start --agent codex --model luna --prompt "Review the diff" --jso
 
 - A class names a family: `opus`, `sonnet`, `haiku`, `fable` for Claude Code; `astra`, `sol`, `terra`, `luna` for Codex. Claude Code is handed the class itself and keeps resolving it to its newest model. Codex takes only full ids, so a Codex class is pinned to the newest model of that family when the agent starts.
 - A specific model is the harness's full id (`claude-opus-5-5`, `gpt-5.6-sol`) or its short spelling (`opus-5-5`, `sol-5-6`).
-- `arg code models` lists what each agent takes, read from the agent's own model list on this machine. `selection: "unsupported"` means the agent cannot be started with `--model` (today `cursor`, `opencode`, `grok` and `hermes`). `source: "built-in"` means the agent could not be asked and the app's own copy answered, which can name a model the signed-in account cannot use.
+- `arg code models` lists what each agent takes, read from the agent's own model list on this machine. `selection: "unsupported"` means the agent cannot be started with `--model` (today `cursor`, `opencode`, `grok`, `hermes` and `antigravity`). `source: "built-in"` means the agent could not be asked and the app's own copy answered, which can name a model the signed-in account cannot use.
 - A model the agent does not take is refused before anything is created or started, with outcome `unknown-model` and every valid name in `data.choices`. An agent never starts on its default in place of the model you asked for.
 - `--model` works with `--open-in chat` too: the chat opens on that model and its composer's picker shows it.
 - The model applies to the launch that delivers the first message. An agent started later in the same worktree from a pane runs on its own default.
