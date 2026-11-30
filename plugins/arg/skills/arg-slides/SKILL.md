@@ -1,6 +1,6 @@
 ---
 name: arg-slides
-version: "2.1.2"
+version: "2.2.0"
 description: Create, edit, and present Arg slide decks. Load for presentations, pitch decks, keynote-style talks, slide redesigns, or deck generation. Default to a single self-contained .html deck; build a multi-artboard .design deck when the user wants an editable design canvas or a PowerPoint / PDF deliverable.
 ---
 
@@ -77,7 +77,18 @@ Write one document. Every slide is a section inside a deck root, and the whole d
 - Bind `ArrowRight` / `ArrowLeft`, `Space`, `PageDown` / `PageUp`, and `Home` / `End`, plus click-to-advance. Bind one key (`f`) to `requestFullscreen()` on the deck root.
 - Reflect the current slide in `location.hash`, read it when the deck starts, and listen for `hashchange`, so a link opens on a specific slide and a reload keeps the place. An edit to the deck's markup or CSS - yours, or a collaborator's - is applied to the open preview in place and keeps the current slide. An edit to any script reloads the page and brings back only the hash and scroll positions, so a slide index kept only in a script variable sends everyone watching back to the first slide.
 - Find the slides when you navigate (`querySelectorAll(".slide")` inside the step function), not once at startup, so a slide added while the deck is open can be reached without a reload.
+- Give every slide a unique `id` and keep it when you edit the slide. Comments people leave on a deck are pinned to the slide's id, so renaming or reusing one detaches them from the slide they were about.
 - Do not auto-advance on a timer unless the user asked for an unattended loop.
+
+### Linking to one slide
+
+A link to a slide is the deck's Arg file link plus `?slide=<id>`, where `<id>` is that slide's `id`, never its number: `https://arg.ai/o/<org>/files/workspace/<workspace id>/file/decks/q3.html?slide=revenue`. Because it names the id, the link still finds the slide after slides are added before it.
+
+- "Slide 6" is the sixth slide element in document order. Read the deck and take that element's `id`.
+- In an Arg chat, cite it as a file link with the param on the path: `[Revenue slide](<decks/q3.html?slide=revenue> "file")`.
+- Over MCP, call `get_file_urls` with `paths: ["decks/q3.html"]` and `slide: "revenue"`, or append `?slide=revenue` to the deck URL that `write_file`, `edit_file` or `open_file` answered.
+- It works for a deck that follows this section: every slide has a unique, non-empty `id`, and the deck reads the slide from `location.hash` when it starts. A deck where any slide lacks an id gets no slide links. If the id is gone, the deck opens on its first slide.
+- It is an Arg app link, so it needs sign-in and access to the workspace like any file link.
 - Keep presenter notes in the document as hidden elements (an `<aside class="notes" hidden>` per slide) and toggle them from a key. There is no separate presenter console for an HTML deck - a `.design` deck is the format that has one.
 
 ### Motion and media
