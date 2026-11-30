@@ -124,8 +124,22 @@ export function parseKanban(text) {
       : declared === KANBAN_VERSION
         ? { ...raw, version: KANBAN_VERSION }
         : raw;
+  forgetMissingCompleteColumn(document);
   validateKanban(document);
   return document;
+}
+/**
+ * Older editor builds kept `completeColumnId` after deleting that column.
+ * Validation rightly refuses to *write* a dangling id, but refusing to read
+ * one locked agents out of every board a person had tidied up, so on read it
+ * means what the editor shows: no complete column.
+ */
+function forgetMissingCompleteColumn(document) {
+  if (!isJsonObject(document) || !isJsonObject(document.settings)) return;
+  const id = document.settings.completeColumnId;
+  if (typeof id !== "string" || !Array.isArray(document.columns)) return;
+  const exists = document.columns.some((column) => isJsonObject(column) && column.id === id);
+  if (!exists) document.settings = { ...document.settings, completeColumnId: null };
 }
 function migrateV5(raw) {
   if (!Array.isArray(raw.columns)) {
