@@ -76,6 +76,8 @@ Use the returned status and progress to recover work after an interrupted tool c
 
 ## From sandbox or `.server` code - `arg-action`
 
+`.server` is deprecated and being retired. Inside an Arg chat's own sandbox, the helper also works from `run_bash`; over MCP, use the four Action tools (see the caveat below).
+
 The same actions are callable from inside `run_bash` when you'd rather script them than use the tools - e.g. running an action in a loop over many files. A preinstalled helper reads the workspace + token the environment injects:
 
 ```
