@@ -147,7 +147,8 @@ Arg user, then listing, changing and revoking those grants:
 
 ```ts
 const me = await arg.auth.principal();
-const teammate = (await arg.users.list()).find(
+// Deactivated accounts are listed too (with `deactivatedAt` set) unless excluded.
+const teammate = (await arg.users.list({ deactivated: "excluded" })).find(
   (member) => member.kind === "user" && member.id !== me.id,
 );
 if (!teammate) throw new Error("No teammate is available");
