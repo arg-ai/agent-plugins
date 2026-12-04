@@ -58,7 +58,7 @@ In the Arg repository, `pnpm --dir frontend test:design-html-import` compares so
 
 When the HTML is a slide deck, Arg gives each slide its own artboard, opens the file in Slides view, keeps each slide's presenter notes, and marks a slide hidden from playback as skipped. A reveal.js vertical stack becomes a named section. This applies to the same HTML whether it arrives through **Convert to .design** on an `.html` file or as an agent's initial static-HTML write to a new `.design` path. Load `arg-slides` for deck structure and presentation workflow.
 
-Arg recognizes a deck from its markup, in this order: `data-arg-slide` on each slide; reveal.js (`.reveal .slides > section`, where a section holding sections is a vertical stack); Marp's per-slide `<svg data-marpit-svg>`; class-named slides (`slide`, `step`, `swiper-slide`, or any `-slide` / `__slide` class); and last, sibling `<section>` elements - which are only read as slides when a deck library appears in a script tag, the container is deck-named (`#deck`, `.slides`, `.presentation`, …), or every section declares the same explicit pixel size. **A page whose sections are ordinary page sections stays one artboard**, so mark real slides with `class="slide"` or `data-arg-slide` when you want them split.
+Arg recognizes a deck from its markup, in this order: `data-arg-slide` on each slide; reveal.js (`.reveal .slides > section`, where a section holding sections is a vertical stack); Marp's per-slide `<svg data-marpit-svg>`; class-named slides (`slide`, `step`, `swiper-slide`, or any `-slide` / `__slide` class); and last, sibling `<section>` elements - which are only read as slides when a deck library appears in a script tag, the container is deck-named (`#deck`, `.slides`, `.presentation`, …), or every section declares the same explicit pixel size. The same evidence also reads a deck laid out for reading, where each `<section>` sits alone in its own repeated wrapper (a label above a frame that scales the slide to fit): the section becomes the slide and the wrapper is left out. **A page whose sections are ordinary page sections stays one artboard**, so mark real slides with `class="slide"` or `data-arg-slide` when you want them split.
 
 To convert cleanly:
 
@@ -75,6 +75,7 @@ For `.design` JSON, prefer the bundled dependency-free module at `scripts/docume
 
 ```js
 import { readFile, writeFile } from "node:fs/promises";
+
 import {
   parseDesign,
   patchDesignObject,
