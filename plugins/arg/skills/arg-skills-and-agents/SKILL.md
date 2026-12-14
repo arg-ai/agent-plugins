@@ -91,6 +91,24 @@ You are a senior reviewer. For each change you look at:
 - End with a one-line verdict: "ship", "ship with fixes", or "block".
 ```
 
+### Remote subagents - Databricks Genie and A2A agents
+
+A subagent can also be an agent that runs somewhere else. Add `protocol:` to the frontmatter and `run_agent` messages that agent instead of starting a chat. A remote agent has no system prompt, `tools` or `model` of Arg's, so the body is only notes for people.
+
+- `protocol: databricks-genie` with `space:` - a Genie space id or its `/genie/rooms/<id>` link. Asked through the user's own Databricks connection; add `connection:` (a connection id) only when the user has more than one.
+- `protocol: a2a` with `url:` - an Agent2Agent server: its agent card (`.../.well-known/agent-card.json`) or its JSON-RPC endpoint. Only agents that need no credentials can be reached for now, so never paste a token into the file.
+
+```markdown
+---
+name: sales-data
+description: Answer questions about accounts, contracts, pipeline and revenue from the curated Salesforce data in Databricks.
+protocol: databricks-genie
+space: 01ef0a1b2c3d4e5f60718293a4b5c6d7
+---
+```
+
+A remote agent keeps its own conversation. Its `run_agent` result carries a `context_id`: pass it back with the next prompt to ask a follow-up. When the result says `status: "working"`, call `run_agent` again with that `context_id` and the `task_id` (and no prompt) to wait for the answer. `status: "input-required"` means the agent asked a question back - answer it as the next prompt with the same `context_id` and `task_id`, so the answer reaches the task that asked.
+
 ## Prompts — `.prompts/<name>.md`
 
 A saved prompt is the words a person would type to start a chat, kept so they don't retype them. It lives at `.prompts/<name>.md` at the workspace root (e.g. `.prompts/weekly-recap.md`). Optional frontmatter (`description`) comes first; the body is the prompt itself, written to the assistant in the second person. Mark each part that changes per run as a `{{field name}}` - whoever runs it fills those in first.
