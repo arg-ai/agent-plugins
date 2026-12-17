@@ -1,6 +1,6 @@
 ---
 name: arg-cli
-version: "1.17.1"
+version: "1.18.0"
 description: Access method for Arg via the `arg` command-line tool - a workspace-aware terminal agent (`arg agent`), launching the user's own Claude Code, Codex, Pi, Hermes Agent, or OpenClaw with temporary Arg integration, direct file commands, sandbox `exec`, a local `mcp` stdio server, an `acp` stdio agent for ACP editors (Zed, T3 Code), `arg mount`, local coding-agent import, site hosting, and native renderers. Works headlessly with an API key (ARG_API_KEY) for CI/agents. Load this when the arg CLI is installed and no MCP connection is active. Format/schema knowledge lives in arg-files and the arg-file-* skills; this skill is only the access layer.
 ---
 
@@ -72,6 +72,8 @@ arg templates promote life-goals <version-id>         # serve an earlier (or lat
 **To take a template down, unpublish it (reversible) or archive it (final) - never retitle it.** A listing renamed "DUPLICATE - ignore" is still public and still clonable. `archive` needs `--yes` when no terminal can confirm. `versions` and `promote` roll a listing back or forward to a version it already has. Every command takes a slug (resolved against the templates you published) or a template id.
 
 **Notify a person:** `arg notify [recipient...] <target-url>` sends a notification that opens an Arg file, folder, chat, or Action run. Recipients accept `me`, user ids, and emails; omit them to send to yourself. Add repeatable `--channel ios|email|in-app` to narrow delivery, or omit it for all channels. Recipient preferences still apply. `--title` overrides the inferred title and `--body` adds detail.
+
+**React to changes:** `arg watch files [--workspace <id-or-name>] [--path <glob>]` and `arg watch comments [--workspace <id-or-name>] [--include-body]` run until stopped and print one JSON object per line on stdout (`"type"` is `ready`, `file` or `comment`; every line has `"v":1`). Start counting after the `ready` line. Each changed file is its own line (`created`, `modified`, `deleted`; a move is a delete plus a create), and file changes made during a dropped connection are replayed with `"catch_up": true`; comment events from that gap are not. Comment lines carry pointers, not the text, unless `--include-body`. It needs an `arg login` sign-in (API keys are refused today); exit 3 means run `arg login`.
 
 ## Share a file outside Arg (`arg share`)
 
